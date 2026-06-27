@@ -215,31 +215,6 @@ See `/dax/measures.dax` for all 25+ measures.
 
 ---
 
-## 🎯 Interview Q&A
-
-### Q1: Explain Star Schema
-
-A star schema has one central **Fact table** (quantitative data — Sales, Profit, Quantity) surrounded by **Dimension tables** (descriptive data — Date, Product, Customer, SalesRep). All dimensions connect to the fact table in one-to-many relationships. It's called "star" because the ER diagram looks like a star. Benefits: simpler DAX, faster aggregations, easier for end users to understand.
-
-### Q2: Explain your DAX measures
-
-- **Base measures** (`Total Sales`, `Total Profit`) use `SUM()` — simple aggregations.
-- **Ratio measures** (`Profit Margin %`) use `DIVIDE()` to safely handle zero denominators.
-- **Time intelligence** (`LY Sales`, `YTD Sales`, `Sales Growth %`) use `CALCULATE()` with functions like `SAMEPERIODLASTYEAR()` and `DATESYTD()` — these work because of the dedicated `Dim_Date` table with continuous dates.
-- **Ranking** (`Customer Rank`, `Top 10 Flag`) use `RANKX()` with `ALL()` to ignore current filter context.
-
-### Q3: How did you improve report performance?
-
-1. Used **Import mode** — data is cached in memory, not queried live
-2. Built a proper **star schema** — no unnecessary table joins
-3. **Disabled Auto Date/Time** in settings — Power BI was generating hidden date tables for every date column
-4. **Removed unused columns** in Power Query before loading
-5. Used **DIVIDE()** instead of `/` — built-in error handling
-6. Placed **slicers on a separate bookmark panel** — fewer visuals render at once
-7. Used **aggregation tables** for high-level visuals to avoid scanning 2,000 rows repeatedly
-
----
-
 ## 🚀 How to Run This Project
 
 ### Option A — Use the CSV directly in Power BI
@@ -272,14 +247,3 @@ python3 generate_dataset.py
 `SQL` · `Power Query (M)` · `Data Modeling` · `Star Schema` · `DAX` · `Time Intelligence` · `KPI Design` · `Drill-through` · `Bookmarks` · `Conditional Formatting` · `Performance Tuning` · `Data Storytelling`
 
 ---
-
-## 📎 License
-
-MIT — free to use for learning and portfolio purposes.
-
----
-
-## 👤 Author
-
-**[Your Name]**
-[LinkedIn](https://linkedin.com/in/yourprofile) · [GitHub](https://github.com/yourusername)
