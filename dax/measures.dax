@@ -1,0 +1,175 @@
+# DAX Measures — Global Sales Performance Dashboard
+# Copy each measure into Power BI Desktop > New Measure
+
+# ─────────────────────────────────────────
+# BASE MEASURES
+# ─────────────────────────────────────────
+
+Total Sales =
+SUM(Fact_Sales[Sales])
+
+Total Profit =
+SUM(Fact_Sales[Profit])
+
+Total COGS =
+SUM(Fact_Sales[COGS])
+
+Total Quantity =
+SUM(Fact_Sales[Quantity])
+
+Total Transactions =
+COUNTROWS(Fact_Sales)
+
+# ─────────────────────────────────────────
+# MARGIN & RATIO
+# ─────────────────────────────────────────
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Avg Order Value =
+DIVIDE([Total Sales], [Total Transactions], 0)
+
+Avg Deal Size =
+AVERAGEX(Fact_Sales, Fact_Sales[Sales])
+
+Discount Rate Avg =
+AVERAGEX(Fact_Sales, Fact_Sales[Discount])
+
+# ─────────────────────────────────────────
+# TIME INTELLIGENCE
+# ─────────────────────────────────────────
+
+LY Sales =
+CALCULATE(
+    [Total Sales],
+    SAMEPERIODLASTYEAR(Dim_Date[Date])
+)
+
+Sales Growth % =
+DIVIDE(
+    [Total Sales] - [LY Sales],
+    [LY Sales],
+    0
+)
+
+MTD Sales =
+CALCULATE(
+    [Total Sales],
+    DATESMTD(Dim_Date[Date])
+)
+
+QTD Sales =
+CALCULATE(
+    [Total Sales],
+    DATESQTD(Dim_Date[Date])
+)
+
+YTD Sales =
+CALCULATE(
+    [Total Sales],
+    DATESYTD(Dim_Date[Date])
+)
+
+YTD Profit =
+CALCULATE(
+    [Total Profit],
+    DATESYTD(Dim_Date[Date])
+)
+
+Rolling 3M Sales =
+CALCULATE(
+    [Total Sales],
+    DATESINPERIOD(
+        Dim_Date[Date],
+        LASTDATE(Dim_Date[Date]),
+        -3, MONTH
+    )
+)
+
+# ─────────────────────────────────────────
+# RANKING
+# ─────────────────────────────────────────
+
+Customer Rank =
+RANKX(
+    ALL(Dim_Customer[CustomerName]),
+    [Total Sales],
+    ,
+    DESC,
+    DENSE
+)
+
+Product Rank =
+RANKX(
+    ALL(Dim_Product[ProductName]),
+    [Total Sales],
+    ,
+    DESC,
+    DENSE
+)
+
+Top 10 Customers Flag =
+IF([Customer Rank] <= 10, "Top 10", "Others")
+
+# ─────────────────────────────────────────
+# % CONTRIBUTION
+# ─────────────────────────────────────────
+
+Region Sales % =
+DIVIDE(
+    [Total Sales],
+    CALCULATE([Total Sales], ALL(Dim_Customer[Region])),
+    0
+)
+
+Product Sales % =
+DIVIDE(
+    [Total Sales],
+    CALCULATE([Total Sales], ALL(Dim_Product[ProductName])),
+    0
+)
+
+# ─────────────────────────────────────────
+# DYNAMIC TITLE (for slicer-aware visuals)
+# ─────────────────────────────────────────
+
+Selected Region Title =
+IF(
+    ISFILTERED(Dim_Customer[Region]),
+    "Region: " & SELECTEDVALUE(Dim_Customer[Region], "Multiple"),
+    "All Regions"
+)
+
+Report Subtitle =
+"Data as of " & FORMAT(TODAY(), "MMMM YYYY")
+
+# ─────────────────────────────────────────
+# KPI STATUS FLAGS (for conditional formatting)
+# ─────────────────────────────────────────
+
+Margin Status =
+SWITCH(
+    TRUE(),
+    [Profit Margin %] >= 0.35, "Good",
+    [Profit Margin %] >= 0.25, "Fair",
+    "At Risk"
+)
+
+Growth Status =
+SWITCH(
+    TRUE(),
+    [Sales Growth %] >= 0.10, "Above Target",
+    [Sales Growth %] >= 0,    "On Track",
+    "Below Target"
+)
+
+# ─────────────────────────────────────────
+# WHAT-IF / TARGET (requires What-If parameter)
+# ─────────────────────────────────────────
+# Create a What-If parameter: "Sales Target %" from 80 to 150, step 5
+
+Sales vs Target =
+VAR Target = [Total Sales] * 'Sales Target %'[Sales Target % Value]
+RETURN
+    DIVIDE([Total Sales] - Target, Target, 0)
